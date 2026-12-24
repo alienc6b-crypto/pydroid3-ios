@@ -1,0 +1,90 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'index.html'
+      - 'css/**'
+      - 'js/**'
+      - 'icons/**'
+      - 'ios-native/**'
+      - '.github/workflows/build-ipa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare bundled web app (www/)
+        run: |
+          rm -rf ios-native/www
+          mkdir -p ios-native/www
+          cp index.html ios-native/www/
+          cp manifest.json ios-native/www/
+          cp -r css js icons ios-native/www/
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios-native
+        run: xcodegen generate
+
+      - name: Build unsigned Release .app for iPhoneOS
+        working-directory: ios-native
+        run: |
+          xcodebuild \
+            -project Pydroid3.xcodeproj \
+            -scheme Pydroid3 \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package Payload into Pydroid3-iOS.ipa
+        working-directory: ios-native
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/Pydroid3.app"
+          test -d "$APP_PATH"
+          rm -rf Payload ../Pydroid3-iOS.ipa
+          mkdir -p Payload
+          cp -r "$APP_PATH" Payload/
+          zip -r -y ../Pydroid3-iOS.ipa Payload
+          ls -lh ../Pydroid3-iOS.ipa
+
+      - name: Upload Pydroid3-iOS.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pydroid3-iOS-IPA
+          path: Pydroid3-iOS.ipa
+          retention-days: 90
+
+      - name: Publish GitHub Release with direct IPA download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-ipa
+          name: "Pydroid 3 for iOS (IPA)"
+          body: |
+            ## Pydroid 3 for iPhone & iPad — Unsigned IPA
+            Download `Pydroid3-iOS.ipa` below and install using **AltStore**, **Sideloadly**, **ESign**, **Scarlet**, or **TrollStore**.
+
+            - 100% offline Python 3 runtime + Turtle + Matplotlib + Tkinter preview
+            - Optional real CPython 3.12 WebAssembly + `pip` inside app Drawer
+            - Full Pydroid 3 Material UI with 6 themes & Arabic/English support
+          files: Pydroid3-iOS.ipa
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
