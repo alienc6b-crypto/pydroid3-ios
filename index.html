@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="default">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Pydroid 3 — IDE for Python 3 (iOS)</title>
+  <meta name="description" content="Pydroid 3 for iPhone &amp; iPad — complete offline-capable Python 3 IDE matching Android Pydroid 3 with syntax highlighting, Pip, Terminal, Interpreter, Samples, Turtle, and Matplotlib." />
+
+  <!-- iOS PWA Standalone Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pydroid 3" />
+  <meta name="theme-color" content="#37474f" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icons/favicon.png" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top App Bar (Exact Pydroid 3 Material Chrome) -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <button id="btn-drawer" class="icon-btn" aria-label="Menu" title="Menu">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+        </button>
+        <div class="topbar-title-wrap">
+          <h1 id="app-title" class="topbar-title" style="margin:0;">Pydroid 3</h1>
+          <div class="topbar-subtitle">
+            <span id="engine-dot" class="engine-dot offline"></span>
+            <span id="engine-status-text">Python 3.12 ready</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button id="btn-undo" class="icon-btn" aria-label="Undo" title="Undo">
+          <svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
+        </button>
+        <button id="btn-redo" class="icon-btn" aria-label="Redo" title="Redo">
+          <svg viewBox="0 0 24 24"><path d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"/></svg>
+        </button>
+        <button id="btn-files" class="icon-btn" aria-label="Files" title="Open / Save">
+          <svg viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+        </button>
+        <button id="btn-more" class="icon-btn" aria-label="More options" title="More">
+          <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- File Tabs Strip -->
+    <nav id="tabs-bar" class="tabs-bar" aria-label="Open files"></nav>
+
+    <!-- Find & Replace Bar -->
+    <div id="find-bar" class="find-bar">
+      <input id="find-input" class="find-input" type="text" placeholder="Find..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+      <input id="replace-input" class="find-input" type="text" placeholder="Replace..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+      <span id="find-count" class="find-count">0/0</span>
+      <button id="btn-find-prev" class="find-btn" title="Previous">▲</button>
+      <button id="btn-find-next" class="find-btn" title="Next">▼</button>
+      <button id="btn-replace-one" class="find-btn">Replace</button>
+      <button id="btn-replace-all" class="find-btn">All</button>
+      <button id="btn-find-close" class="find-btn">✕</button>
+    </div>
+
+    <!-- Main Code Editor Stage -->
+    <main id="editor-stage" class="editor-stage">
+      <div id="editor-gutter" class="editor-gutter" aria-hidden="true"></div>
+      <div class="editor-scroll-wrap">
+        <div id="editor-active-line" class="editor-active-line" aria-hidden="true"></div>
+        <pre id="editor-highlight" class="editor-highlight" aria-hidden="true"></pre>
+        <textarea
+          id="editor-textarea"
+          class="editor-textarea"
+          spellcheck="false"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          aria-label="Python code editor"
+        ></textarea>
+      </div>
+
+      <!-- Iconic Pydroid 3 Yellow Play FAB -->
+      <button id="fab-run" class="fab-run" aria-label="Run program" title="Run (Ctrl/Cmd+Enter)">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+    </main>
+
+    <!-- Live Syntax Warning Strip -->
+    <div id="lint-strip" class="lint-strip">
+      <span id="lint-msg"></span>
+      <button id="lint-jump" class="find-btn" style="background:rgba(229,57,53,0.2);color:#e53935;">Go</button>
+    </div>
+
+    <!-- Compact Status Bar -->
+    <div class="status-bar">
+      <span id="status-file">newfile.py</span>
+      <span id="status-pos">Ln 1, Col 1</span>
+      <span id="status-encoding">UTF-8 · Py3</span>
+    </div>
+
+    <!-- Pydroid 3 Extra Symbol Keyboard Toolbar -->
+    <div id="symbol-bar" class="symbol-bar" role="toolbar" aria-label="Extra Python symbols"></div>
+  </div>
+
+  <!-- Hidden file input for importing .py files -->
+  <input id="import-file-input" type="file" accept=".py,.txt,.json,.csv" style="display:none;" />
+
+  <!-- Overflow Popover Menu -->
+  <div id="more-menu" class="popover-menu" role="menu">
+    <button class="menu-item" data-action="save"><span data-i18n="save">Save</span><span class="hint">⌘S</span></button>
+    <button class="menu-item" data-action="save-as"><span data-i18n="save_as">Save as...</span></button>
+    <button class="menu-item" data-action="new-file"><span data-i18n="new_file">New file</span></button>
+    <div class="menu-divider"></div>
+    <button class="menu-item" data-action="find"><span data-i18n="search">Search / Replace</span><span class="hint">⌘F</span></button>
+    <button class="menu-item" data-action="goto"><span data-i18n="goto_line">Go to line</span></button>
+    <button class="menu-item" data-action="comment"><span data-i18n="toggle_comment">Comment / Uncomment</span></button>
+    <button class="menu-item" data-action="format"><span data-i18n="format_code">Format code</span></button>
+    <button class="menu-item" data-action="analyze"><span data-i18n="code_analysis">Code analysis</span></button>
+    <div class="menu-divider"></div>
+    <button class="menu-item" data-action="wrap"><span data-i18n="word_wrap">Word wrap</span><span id="wrap-indicator" class="hint">OFF</span></button>
+    <button class="menu-item" data-action="theme-cycle"><span data-i18n="switch_theme">Switch theme</span><span id="theme-indicator" class="hint">Light</span></button>
+    <button class="menu-item" data-action="lang-toggle"><span data-i18n="language">العربية / EN</span><span id="lang-indicator" class="hint">EN</span></button>
+    <div class="menu-divider"></div>
+    <button class="menu-item" data-action="install-ios"><span data-i18n="install_ios">Install on iPhone</span></button>
+    <button class="menu-item" data-action="share"><span data-i18n="share">Share / Export .py</span></button>
+  </div>
+
+  <!-- Left Navigation Drawer (Exact Pydroid 3 Android Drawer) -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="nav-drawer" class="drawer" aria-label="Navigation drawer">
+    <div class="drawer-header">
+      <div class="drawer-brand-row">
+        <img src="icons/icon-192.png" alt="Pydroid 3" class="drawer-logo" />
+        <div>
+          <div class="drawer-brand-name">Pydroid 3</div>
+          <div class="drawer-brand-sub" data-i18n="ide_subtitle">IDE for Python 3 · iOS</div>
+        </div>
+      </div>
+      <div class="drawer-engine-pill">
+        <span id="drawer-engine-dot" class="engine-dot offline"></span>
+        <span id="drawer-engine-label">Offline Python 3.12</span>
+      </div>
+    </div>
+    <div class="drawer-list">
+      <button class="drawer-item" data-nav="interpreter">
+        <svg viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
+        <span data-i18n="interpreter">Interpreter</span>
+      </button>
+      <button class="drawer-item" data-nav="terminal">
+        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8h16v10zm-2-1h-6v-2h6v2zM7.5 17l-1.4-1.4L8.7 13l-2.6-2.6L7.5 9l4 4-4 4z"/></svg>
+        <span data-i18n="terminal">Terminal</span>
+      </button>
+      <button class="drawer-item" data-nav="pip">
+        <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+        <span data-i18n="pip">Pip</span>
+      </button>
+      <button class="drawer-item" data-nav="share">
+        <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92c0-1.61-1.31-2.92-2.92-2.92z"/></svg>
+        <span data-i18n="share">Share</span>
+      </button>
+      <button class="drawer-item" data-nav="samples">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+        <span data-i18n="samples">Samples</span>
+      </button>
+      <button class="drawer-item" data-nav="files">
+        <svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/></svg>
+        <span data-i18n="files">File Manager</span>
+      </button>
+      <div class="drawer-divider"></div>
+      <button class="drawer-item" data-nav="settings">
+        <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        <span data-i18n="settings">Settings</span>
+      </button>
+      <button class="drawer-item highlight" data-nav="install-ios">
+        <svg viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14zm-1-6h-3V8h-2v5H8l4 4 4-4z"/></svg>
+        <span data-i18n="install_ios">Install on iPhone</span>
+      </button>
+      <button class="drawer-item" data-nav="load-pyodide">
+        <svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
+        <span data-i18n="load_pyodide">Enable CPython WebAssembly</span>
+      </button>
+      <button class="drawer-item" data-nav="about">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+        <span data-i18n="about">About</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===== PANEL: PROGRAM OUTPUT (CONSOLE) ===== -->
+  <section id="panel-console" class="panel-overlay console-panel" aria-label="Program output">
+    <div class="panel-topbar">
+      <div class="panel-topbar-left">
+        <button class="icon-btn" data-close-panel="panel-console" aria-label="Back">
+          <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <span id="console-title" class="panel-title">Program output</span>
+      </div>
+      <div class="topbar-right">
+        <button id="btn-console-rerun" class="icon-btn" title="Re-run" aria-label="Re-run">
+          <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+        </button>
+        <button id="btn-console-copy" class="icon-btn" title="Copy output" aria-label="Copy output">
+          <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+        </button>
+        <button id="btn-console-clear" class="icon-btn" title="Clear" aria-label="Clear">
+          <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="console-output" class="console-output"></div>
+    <div id="console-input-row" class="console-input-row" style="display:none;">
+      <span id="console-input-prompt" class="console-input-prompt">&gt;</span>
+      <input id="console-input" class="console-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+      <button id="console-send-btn" class="console-send-btn">Enter</button>
+    </div>
+    <div class="console-footer">
+      <span id="console-status-msg">Ready</span>
+      <span id="console-engine-badge">Python 3.12</span>
+    </div>
+  </section>
+
+  <!-- ===== PANEL: INTERACTIVE INTERPRETER (REPL) ===== -->
+  <section id="panel-repl" class="panel-overlay console-panel" aria-label="Python Interpreter">
+    <div class="panel-topbar">
+      <div class="panel-topbar-left">
+        <button class="icon-btn" data-close-panel="panel-repl" aria-label="Back">
+          <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <span class="panel-title" data-i18n="interpreter">Interpreter</span>
+      </div>
+      <div class="topbar-right">
+        <button id="btn-repl-clear" class="icon-btn" title="Clear">
+          <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="repl-output" class="console-output"></div>
+    <div class="console-input-row">
+      <span id="repl-prompt" class="console-input-prompt">&gt;&gt;&gt;</span>
+      <input id="repl-input" class="console-input" type="text" placeholder="Type Python expression..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+      <button id="repl-send-btn" class="console-send-btn">Run</button>
+    </div>
+  </section>
+
+  <!-- ===== PANEL: TERMINAL EMULATOR ===== -->
+  <section id="panel-terminal" class="panel-overlay console-panel" aria-label="Terminal">
+    <div class="panel-topbar">
+      <div class="panel-topbar-left">
+        <button class="icon-btn" data-close-panel="panel-terminal" aria-label="Back">
+          <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <span class="panel-title" data-i18n="terminal">Terminal</span>
+      </div>
+      <div class="topbar-right">
+        <button id="btn-term-clear" class="icon-btn" title="Clear">
+          <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="term-output" class="console-output"></div>
+    <div class="console-input-row">
+      <span class="console-input-prompt" style="color:#69db7c;">$</span>
+      <input id="term-input" class="console-input" type="text" placeholder="ls, python3 main.py, pip list, help..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+      <button id="term-send-btn" class="console-send-btn">⏎</button>
+    </div>
+  </section>
+
+  <!-- ===== PANEL: PIP PACKAGE MANAGER ===== -->
+  <section id="panel-pip" class="panel-overlay" aria-label="Pip Package Manager">
+    <div class="panel-topbar">
+      <div class="panel-topbar-left">
+        <button class="icon-btn" data-close-panel="panel-pip" aria-label="Back">
+          <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <span class="panel-title" data-i18n="pip">Pip</span>
+      </div>
+    </div>
+    <div class="subtabs">
+      <button class="subtab-btn active" data-pip-tab="install">Install</button>
+      <button class="subtab-btn" data-pip-tab="quick">Quick Install</button>
+      <button class="subtab-btn" data-pip-tab="libraries">Libraries</button>
+      <button class="subtab-btn" data-pip-tab="search">Search</button>
+    </div>
+    <div id="pip-body" class="panel-body"></div>
+  </section>
+
+  <!-- ===== PANEL: SAMPLES ===== -->
+  <section id="panel-samples" class="panel-overlay" aria-label="Samples">
+    <div class="panel-topbar">
+      <div class="panel-topbar-left">
+        <button class="icon-btn" data-close-panel="panel-samples" aria-label="Back">
+          <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <span class="panel-title" data-i18n="samples">Samples</span>
+      </div>
+    </div>
+    <div id="samples-body" class="panel-body samples-wrap"></div>
+  </section>
+
+  <!-- ===== PANEL: SETTINGS ===== -->
+  <section id="panel-settings" class="panel-overlay" aria-label="Settings">
+    <div class="panel-topbar">
+      <div class="panel-topbar-left">
+        <button class="icon-btn" data-close-panel="panel-settings" aria-label="Back">
+          <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <span class="panel-title" data-i18n="settings">Settings</span>
+      </div>
+    </div>
+    <div id="settings-body" class="panel-body settings-wrap"></div>
+  </section>
+
+  <!-- ===== GENERIC MODAL ===== -->
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span id="modal-title">Modal</span>
+        <button id="modal-close-x" class="icon-btn" style="color:inherit;width:32px;height:32px;">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script src="js/samples.js"></script>
+  <script src="js/python-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

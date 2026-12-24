@@ -1,0 +1,10 @@
+{
+  "name": "pydroid3-ios",
+  "version": "1.0.0",
+  "description": "Pydroid 3 IDE for Python 3 — iOS PWA & Capacitor Project",
+  "scripts": {
+    "serve": "npx serve .",
+    "ios:init": "npm i @capacitor/core @capacitor/cli @capacitor/ios && npx cap add ios && npx cap sync ios",
+    "ios:open": "npx cap open ios"
+  }
+}
